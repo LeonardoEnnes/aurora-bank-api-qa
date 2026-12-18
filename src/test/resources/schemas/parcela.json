@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["numero", "vencimento", "valor", "paga", "antecipada"],
+  "properties": {
+    "numero": {"type": "integer"},
+    "vencimento": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "valor": {"type": "number"},
+    "paga": {"type": "boolean"},
+    "valorPago": {"type": "number"},
+    "pagaEm": {"type": "string"},
+    "antecipada": {"type": "boolean"},
+    "mesesParaVencimento": {"type": "integer"},
+    "tipoPagamento": {"enum": ["PAGAMENTO", "ANTECIPACAO"]},
+    "valorParaPagamento": {"type": "number"}
+  },
+  "additionalProperties": false
+}

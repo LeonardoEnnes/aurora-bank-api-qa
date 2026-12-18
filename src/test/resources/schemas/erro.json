@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["timestamp", "status", "erro", "mensagem", "caminho"],
+  "properties": {
+    "timestamp": {"type": "string"},
+    "status": {"type": "integer"},
+    "erro": {"type": "string"},
+    "mensagem": {"type": "string"},
+    "caminho": {"type": "string"},
+    "campos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["campo", "mensagem"],
+        "properties": {
+          "campo": {"type": "string"},
+          "mensagem": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
