@@ -1,7 +1,6 @@
 package com.aurorabank.qa.tests.emprestimo;
 
 import com.aurorabank.qa.client.EmprestimoClient;
-import com.aurorabank.qa.client.SimulacaoClient;
 import com.aurorabank.qa.config.BaseTest;
 import com.aurorabank.qa.factory.CenarioFactory;
 import com.aurorabank.qa.factory.CenarioFactory.Cenario;
@@ -9,10 +8,12 @@ import com.aurorabank.qa.factory.EmprestimoFactory;
 import io.restassured.path.json.JsonPath;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.Map;
+
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -32,8 +33,8 @@ public class PoliticaCreditoTest extends BaseTest {
     }
 
     private JsonPath simular(Cenario cenario, String valor, int parcelas) {
-        return new SimulacaoClient(cenario.token())
-                .simular(SimulacaoClient.corpo(valor, parcelas))
+        return new EmprestimoClient(cenario.token())
+                .simular(EmprestimoClient.corpoSimulacao(valor, parcelas))
                 .then().statusCode(200)
                 .body(matchesJsonSchemaInClasspath(SCHEMA_SIMULACAO))
                 .extract().jsonPath();
@@ -52,7 +53,7 @@ public class PoliticaCreditoTest extends BaseTest {
     public void naoDeveSimularComValorInvalido(String valor) {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
 
-        new SimulacaoClient(cenario.token()).simular(SimulacaoClient.corpo(valor, 12))
+        new EmprestimoClient(cenario.token()).simular(EmprestimoClient.corpoSimulacao(valor, 12))
                 .then().statusCode(400)
                 .body(matchesJsonSchemaInClasspath(SCHEMA_ERRO));
     }
@@ -66,7 +67,7 @@ public class PoliticaCreditoTest extends BaseTest {
     public void naoDeveSimularComParcelasInvalidas(int parcelas) {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
 
-        new SimulacaoClient(cenario.token()).simular(SimulacaoClient.corpo("10000.00", parcelas))
+        new EmprestimoClient(cenario.token()).simular(EmprestimoClient.corpoSimulacao("10000.00", parcelas))
                 .then().statusCode(400)
                 .body(matchesJsonSchemaInClasspath(SCHEMA_ERRO));
     }
@@ -76,7 +77,7 @@ public class PoliticaCreditoTest extends BaseTest {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
         Map<String, Object> corpo = Map.of("valor", new BigDecimal("10000.00"), "parcelas", 12.7);
 
-        new SimulacaoClient(cenario.token()).simular(corpo)
+        new EmprestimoClient(cenario.token()).simular(corpo)
                 .then().statusCode(400);
     }
 
@@ -169,7 +170,7 @@ public class PoliticaCreditoTest extends BaseTest {
         verificarSemEfeito(cenario);
     }
 
-    @Test(description = "a simulação deve somar as parcelas dos emprestimos ativos ao comprometimento")
+    @Test(description = "a simulação deve somar as parcelas dos empréstimos ativos ao comprometimento")
     public void deveSomarEmprestimoAtivo() {
         Cenario cenario = CenarioFactory.comContaCorrente("5110.00"); // limite de 1.022,00 por mês
         EmprestimoFactory.contratar(cenario, "1000.00", 1);
@@ -179,7 +180,7 @@ public class PoliticaCreditoTest extends BaseTest {
         assertThat(json.getBoolean("aprovado")).isFalse();
     }
 
-    @Test(description = "nao pode contratar um segundo empréstimo que estoura a renda somando as parcelas")
+    @Test(description = "não pode contratar um segundo empréstimo que estoura a renda somando as parcelas")
     public void naoDeveContratarSegundoQueEstouraARenda() {
         Cenario cenario = CenarioFactory.comContaCorrente("5110.00");
         EmprestimoFactory.contratar(cenario, "1000.00", 1);

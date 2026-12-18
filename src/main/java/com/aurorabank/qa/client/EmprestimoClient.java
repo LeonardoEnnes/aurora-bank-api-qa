@@ -1,29 +1,41 @@
 package com.aurorabank.qa.client;
 
-import io.restassured.specification.RequestSpecification;
-import static io.restassured.RestAssured.given;
+import com.aurorabank.qa.model.SimulacaoRequest;
 import com.aurorabank.qa.specs.RequestSpecs;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 import java.math.BigDecimal;
 import java.util.Map;
+import static io.restassured.RestAssured.given;
 
 public class EmprestimoClient {
+
+    private static final String SIMULACOES = "/api/emprestimos/simulacoes";
+
     private final String token;
 
     public EmprestimoClient(String token) {
         this.token = token;
     }
 
+    public static SimulacaoRequest corpoSimulacao(String valor, int parcelas) {
+        return SimulacaoRequest.builder()
+                .valor(new BigDecimal(valor))
+                .parcelas(parcelas)
+                .build();
+    }
+
     public Response horario() {
         return requisicao().get("/api/emprestimos/horario");
     }
 
+    /** Aceita o model ou um Map, para os cenários de tipo errado. */
     public Response simular(Object corpo) {
-        return requisicao().body(corpo).post("/api/emprestimos/simulacoes");
+        return requisicao().body(corpo).post(SIMULACOES);
     }
 
-    public Response simular(Object valor, Object parcelas) {
-        return simular(Map.of("valor", valor, "parcelas", parcelas));
+    public static Response simularSemToken(Object corpo) {
+        return given().spec(RequestSpecs.publica()).body(corpo).post(SIMULACOES);
     }
 
     public Response contratar(Object corpo) {

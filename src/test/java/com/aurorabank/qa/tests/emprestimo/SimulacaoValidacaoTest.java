@@ -1,41 +1,43 @@
 package com.aurorabank.qa.tests.emprestimo;
 
-import com.aurorabank.qa.client.SimulacaoClient;
+import com.aurorabank.qa.client.EmprestimoClient;
 import com.aurorabank.qa.config.BaseTest;
 import com.aurorabank.qa.factory.CenarioFactory;
 import com.aurorabank.qa.factory.CenarioFactory.Cenario;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+
 import java.util.HashMap;
 import java.util.Map;
+
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 
 public class SimulacaoValidacaoTest extends BaseTest {
 
-    @Test(description = "simular nao cria emprestimo nem altera o saldo")
+    @Test(description = "simular não cria empréstimo nem altera o saldo")
     public void simulacaoNaoDeveAlterarNada() {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
 
-        new SimulacaoClient(cenario.token()).simular(SimulacaoClient.corpo("10000.00", 12))
+        new EmprestimoClient(cenario.token()).simular(EmprestimoClient.corpoSimulacao("10000.00", 12))
                 .then().statusCode(200)
                 .body(matchesJsonSchemaInClasspath(SCHEMA_SIMULACAO));
 
         verificarSemEfeito(cenario);
     }
 
-    @Test(description = "sem token a simulacao e recusada")
+    @Test(description = "sem token a simulação é recusada")
     public void naoDeveSimularSemToken() {
-        SimulacaoClient.simularSemToken(SimulacaoClient.corpo("10000.00", 12))
+        EmprestimoClient.simularSemToken(EmprestimoClient.corpoSimulacao("10000.00", 12))
                 .then().statusCode(401)
                 .body(matchesJsonSchemaInClasspath(SCHEMA_ERRO));
     }
 
-    @Test(description = "simulacao continua disponível fora do horario de contratacao (20h)")
+    @Test(description = "simulação continua disponível fora do horário de contratação (20h)")
     public void deveSimularForaDoHorario() {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
         relogio.fixar("2026-12-14T20:00:00");
 
-        new SimulacaoClient(cenario.token()).simular(SimulacaoClient.corpo("10000.00", 12))
+        new EmprestimoClient(cenario.token()).simular(EmprestimoClient.corpoSimulacao("10000.00", 12))
                 .then().statusCode(200)
                 .body(matchesJsonSchemaInClasspath(SCHEMA_SIMULACAO));
     }
@@ -69,6 +71,6 @@ public class SimulacaoValidacaoTest extends BaseTest {
     public void naoDeveSimularComCorpoInvalido(String caso, Map<String, Object> corpo) {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
 
-        new SimulacaoClient(cenario.token()).simular(corpo).then().statusCode(400);
+        new EmprestimoClient(cenario.token()).simular(corpo).then().statusCode(400);
     }
 }
