@@ -1,23 +1,25 @@
 package com.aurorabank.qa.factory;
 
 import com.aurorabank.qa.database.LimpezaBanco;
-import java.util.concurrent.ThreadLocalRandom;
+import com.aurorabank.qa.model.Cliente;
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class ClienteFactory {
-
-    public record Cliente(String nome, String cpf, String email, String dataNascimento,
-                          BigDecimal rendaMensal, String senha) {
-    }
 
     private ClienteFactory() {
     }
 
     public static Cliente comRenda(String renda) {
-        return new Cliente("Cliente QA", cpfValido(),
-                "qa-" + UUID.randomUUID() + LimpezaBanco.DOMINIO,
-                "1990-01-01", new BigDecimal(renda), "Senha@123");
+        return Cliente.builder()
+                .nome("Cliente QA")
+                .cpf(cpfValido())
+                .email("qa-" + UUID.randomUUID() + LimpezaBanco.DOMINIO)
+                .dataNascimento("1990-01-01")
+                .rendaMensal(new BigDecimal(renda))
+                .senha("Senha@123")
+                .build();
     }
 
     private static String cpfValido() {

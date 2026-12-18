@@ -1,8 +1,8 @@
 package com.aurorabank.qa.factory;
 
-import com.aurorabank.qa.factory.ClienteFactory.Cliente;
 import com.aurorabank.qa.client.ClienteClient;
 import com.aurorabank.qa.client.ContaClient;
+import com.aurorabank.qa.model.Cliente;
 
 import java.math.BigDecimal;
 
