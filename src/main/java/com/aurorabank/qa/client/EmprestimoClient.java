@@ -13,6 +13,10 @@ public class EmprestimoClient {
         this.token = token;
     }
 
+    public Response horario() {
+        return requisicao().get("/api/emprestimos/horario");
+    }
+
     public Response simular(Object corpo) {
         return requisicao().body(corpo).post("/api/emprestimos/simulacoes");
     }
@@ -23,6 +27,27 @@ public class EmprestimoClient {
 
     public Response contratar(Object corpo) {
         return requisicao().body(corpo).post("/api/emprestimos");
+    }
+
+    public Response listar() {
+        return requisicao().get("/api/emprestimos");
+    }
+
+    public Response buscar(Long id) {
+        return requisicao().get("/api/emprestimos/{id}", id);
+    }
+
+    public Response parcelas(Long id) {
+        return requisicao().get("/api/emprestimos/{id}/parcelas", id);
+    }
+
+    public Response parcelas(Long id, boolean pagas) {
+        return requisicao().queryParam("pagas", pagas).get("/api/emprestimos/{id}/parcelas", id);
+    }
+
+    public Response pagar(Long id, int numero, Long contaId) {
+        return requisicao().body(Map.of("contaId", contaId))
+                .post("/api/emprestimos/{id}/parcelas/{numero}/pagamento", id, numero);
     }
 
     private RequestSpecification requisicao() {

@@ -3,6 +3,7 @@
     <test name="Emprestimos">
         <classes>
             <class name="com.aurorabank.qa.tests.emprestimo.SimulacaoTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.ContratacaoTest"/>
         </classes>
     </test>
 </suite>
