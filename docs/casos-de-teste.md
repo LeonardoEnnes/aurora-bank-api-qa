@@ -3,6 +3,8 @@
 **Situação:** *Passou* e *Falhou* são resultados de execução. *Falhou* significa que a API diverge da User Story e
 o teste foi mantido vermelho como evidência (ver "Questionamentos" no README). *Pendente* ainda não foi automatizado.
 
+**Última execução:** 31 testes, 23 passaram e 8 falharam. As 8 falhas são defeitos da API (D1, D2 e D3 no README).
+
 ## AUR-150 e AUR-151: política de crédito e simulação
 
 | ID | Cenário | Esperado | HTTP | Situação |
@@ -27,17 +29,17 @@ o teste foi mantido vermelho como evidência (ver "Questionamentos" no README). 
 | ID | Cenário | Esperado | HTTP | Situação |
 |---|---|---|---|---|
 | 152-01 | Contratação válida | Empréstimo ATIVO e valor creditado na hora | 201 | Passou |
-| 152-02 | Senha incorreta | Recusar, sem crédito | 422 | **Falhou: recebeu 201 (defeito confirmado)** |
-| 152-03 | Senha ausente | Recusar, sem crédito | 400 ou 422 | **Falhou: recebeu 201 (defeito confirmado)** |
+| 152-02 | Senha incorreta | Recusar, sem crédito | 422 | **Falhou: recebeu 201 (D1)** |
+| 152-03 | Senha ausente | Recusar, sem crédito | 400 ou 422 | **Falhou: recebeu 201 (D1)** |
 | 152-04 | E-mail diferente do cadastro | Recusar, sem crédito | 422 | Passou |
 | 152-05 | R$ 20.000,00 sem motivo | Aceitar | 201 | Passou |
-| 152-06 | Acima de R$ 20.000,00 sem motivo ou em branco | Recusar | 422 | **Falhou: recebeu 201 nos 4 casos (defeito confirmado)** |
+| 152-06 | Acima de R$ 20.000,00 sem motivo (ausente, vazio ou em branco) | Recusar | 422 | **Falhou: recebeu 201 nos 4 casos (D2)** |
 | 152-07 | Acima de R$ 20.000,00 com motivo | Aceitar | 201 | Passou |
 | 152-08 | Motivo com 501 caracteres | Recusar | 400 | Passou |
 | 152-09 | Conta de outro cliente | Recusar | 403 | Pendente |
 | 152-10 | Conta inexistente | Recusar | 404 | Pendente |
 | 152-11 | Conta bloqueada ou encerrada | Recusar (preparar a conta pelo banco) | 422 | Pendente |
-| 152-12 | Reprovado pela política | Não contrata, nada creditado | 422 | Pendente |
+| 152-12 | Reprovado pela política | Não contrata, nada creditado | 422 | Passou (parcela acima de 20% da renda, 2x e 1x de R$ 10.000) |
 | 152-13 | Vencimentos mensais | Contratar em 31/01: parcelas em 28/02 e 31/03 | 201 | Pendente |
 
 ## AUR-153: janela de horário
@@ -54,29 +56,33 @@ o teste foi mantido vermelho como evidência (ver "Questionamentos" no README). 
 
 | ID | Cenário | Esperado | HTTP | Situação |
 |---|---|---|---|---|
-| 154-01 | Pagar a parcela do mês | Debita o valor contratado. **Hipótese:** recalcula a 4,4%, valor maior | 200 | Pendente |
-| 154-02 | Saldo um centavo abaixo | Recusar, sem débito | 422 | Pendente |
-| 154-03 | Saldo exatamente igual | Aceitar | 200 | Pendente |
-| 154-04 | Pagar a mesma parcela duas vezes | Recusar, sem segundo débito | 422 | Pendente |
-| 154-05 | Última parcela paga | Empréstimo QUITADO | 200 | Pendente |
-| 154-06 | Parcela ou empréstimo inexistente; empréstimo de outro cliente | Recusar | 404 / 403 | Pendente |
+| 154-01 | Pagar a parcela do mês | Debita o valor contratado (957,25) | 200 | **Falhou: debitou 1.090,40 (D3)** |
+| 154-02 | Saldo um centavo abaixo | Recusar, sem débito | 422 | Passou |
+| 154-03 | Saldo exatamente igual | Aceitar | 200 | Passou |
+| 154-04 | Pagar a mesma parcela duas vezes | Recusar, sem segundo débito | 422 | Passou |
+| 154-05 | Última parcela paga | Empréstimo QUITADO | 200 | Passou |
+| 154-06 | Parcela inexistente, empréstimo inexistente, empréstimo de outro cliente | Recusar | 404 / 404 / 403 | Passou |
+| 154-07 | Pagar com a conta de outro cliente | Recusar, sem débito | 403 | Passou |
+| 154-08 | Pagar uma de duas parcelas | Empréstimo continua ATIVO, 1 parcela paga | 200 | Passou |
 
 ## AUR-155: antecipação
 
 | ID | Cenário | Esperado | HTTP | Situação |
 |---|---|---|---|---|
-| 155-01 | Parcela de 957,25 antecipada 3 meses | 896,75 | 200 | Pendente |
-| 155-02 | Menos de um mês até o vencimento | Pagamento normal | 200 | Pendente |
-| 155-03 | Exatamente um mês | Antecipada | 200 | Pendente |
-| 155-04 | Parcela antecipada | Fica marcada como antecipada | 200 | Pendente |
-| 155-05 | Saldo um centavo abaixo do valor com desconto | Recusar | 422 | Pendente |
+| 155-01 | Parcela de 957,25 antecipada 3 meses | 896,75 | 200 | Passou |
+| 155-02 | Menos de um mês até o vencimento | Pagamento normal, pelo valor contratado | 200 | **Falhou: cobrou 1.090,40 em vez de 957,25 (D3)** |
+| 155-03 | Exatamente um mês | Antecipada | 200 | Passou |
+| 155-04 | Parcela antecipada | Fica marcada como antecipada | 200 | Passou |
+| 155-05 | Saldo um centavo abaixo do valor com desconto | Recusar, sem débito | 422 | Passou |
+| 155-06 | Saldo igual ao valor com desconto (menor que a parcela) | Aceitar | 200 | Passou |
+| 155-07 | Antecipar 1, 2, 3 e 12 meses | Valor = parcela ÷ 1,022^meses (cálculo independente) | 200 | Passou |
 
 ## AUR-156: acompanhamento
 
 | ID | Cenário | Esperado | HTTP | Situação |
 |---|---|---|---|---|
 | 156-01 | Lista de empréstimos | Do mais recente ao mais antigo | 200 | Pendente |
-| 156-02 | Parcelas com `pagas=true` e `pagas=false` | Filtra corretamente | 200 | Pendente |
+| 156-02 | Parcelas com `pagas=true` e `pagas=false` | Filtra corretamente (usado nos testes de 154 e 155 para checar parcelas pagas) | 200 | Pendente |
 | 156-03 | Empréstimo de outro cliente | Recusar | 403 | Pendente |
 
 ## Dúvidas

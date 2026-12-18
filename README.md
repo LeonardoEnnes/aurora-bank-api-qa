@@ -1,1 +1,0 @@
-# aurora-bank-api-automation

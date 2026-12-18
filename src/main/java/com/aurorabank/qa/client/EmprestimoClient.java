@@ -4,6 +4,8 @@ import io.restassured.specification.RequestSpecification;
 import static io.restassured.RestAssured.given;
 import com.aurorabank.qa.specs.RequestSpecs;
 import io.restassured.response.Response;
+
+import java.math.BigDecimal;
 import java.util.Map;
 
 public class EmprestimoClient {
@@ -48,6 +50,12 @@ public class EmprestimoClient {
     public Response pagar(Long id, int numero, Long contaId) {
         return requisicao().body(Map.of("contaId", contaId))
                 .post("/api/emprestimos/{id}/parcelas/{numero}/pagamento", id, numero);
+    }
+
+    public BigDecimal valorParaPagamento(Long id, int numero) {
+        String valor = parcelas(id, false).then().statusCode(200).extract().jsonPath()
+                .getString("find { it.numero == " + numero + " }.valorParaPagamento");
+        return new BigDecimal(valor);
     }
 
     private RequestSpecification requisicao() {

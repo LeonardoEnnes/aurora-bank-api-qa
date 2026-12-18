@@ -4,6 +4,8 @@
         <classes>
             <class name="com.aurorabank.qa.tests.emprestimo.SimulacaoTest"/>
             <class name="com.aurorabank.qa.tests.emprestimo.ContratacaoTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.PagamentoParcelaTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.AntecipacaoTest"/>
         </classes>
     </test>
 </suite>
