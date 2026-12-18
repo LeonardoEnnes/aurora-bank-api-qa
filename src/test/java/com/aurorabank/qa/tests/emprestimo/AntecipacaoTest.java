@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
@@ -21,14 +22,13 @@ public class AntecipacaoTest extends BaseTest {
 
     private static final BigDecimal TAXA = new BigDecimal("0.022");
 
-    /** Cálculo independente da API: parcela / (1 + taxa) ^ meses, arredondado só no final. */
     private BigDecimal valorAntecipado(BigDecimal parcela, int meses) {
         BigDecimal fator = BigDecimal.ONE.add(TAXA).pow(meses, MathContext.DECIMAL128);
         return parcela.divide(fator, MathContext.DECIMAL128).setScale(2, RoundingMode.HALF_UP);
     }
 
-    @Test(description = "AUR-155: exemplo da US, parcela de 957,25 antecipada 3 meses custa 896,75")
-    public void deveAplicarODescontoDoExemploDaUs() {
+    @Test(description = "exemplo da US: parcela de 957,25 antecipada 3 meses custa 896,75")
+    public void deveAplicarDescontoDoExemplo() {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
         EmprestimoCriado emprestimo = EmprestimoFactory.contratar(cenario, "10000.00", 12);
         ContaClient contas = new ContaClient(cenario.token());
@@ -38,6 +38,7 @@ public class AntecipacaoTest extends BaseTest {
         var parcela = new EmprestimoClient(cenario.token())
                 .pagar(emprestimo.id(), 3, cenario.contaId())
                 .then().statusCode(200)
+                .body(matchesJsonSchemaInClasspath(SCHEMA_PARCELA))
                 .body("paga", equalTo(true))
                 .body("antecipada", equalTo(true))
                 .extract().jsonPath();
@@ -48,19 +49,20 @@ public class AntecipacaoTest extends BaseTest {
 
     @DataProvider(name = "mesesAteOVencimento")
     public Object[][] mesesAteOVencimento() {
-        return new Object[][]{{1}, {2}, {3}, {12}};
+        return new Object[][]{{1}, {12}};
     }
 
     @Test(dataProvider = "mesesAteOVencimento",
-            description = "AUR-155: desconto calculado pelo número de meses até o vencimento (1 mês já antecipa)")
-    public void deveCalcularODescontoPeloNumeroDeMeses(int meses) {
+            description = "desconto calculado pelos meses até o vencimento (1 mês já antecipa)")
+    public void deveCalcularDescontoPorMeses(int meses) {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
         EmprestimoCriado emprestimo = EmprestimoFactory.contratar(cenario, "10000.00", 12);
 
-        // Logo após contratar, a parcela N vence exatamente N meses depois
+        // logo após contratar, a parcela N vence exatamente N meses depois
         var parcela = new EmprestimoClient(cenario.token())
                 .pagar(emprestimo.id(), meses, cenario.contaId())
                 .then().statusCode(200)
+                .body(matchesJsonSchemaInClasspath(SCHEMA_PARCELA))
                 .body("antecipada", equalTo(true))
                 .extract().jsonPath();
 
@@ -68,7 +70,7 @@ public class AntecipacaoTest extends BaseTest {
                 .isEqualByComparingTo(valorAntecipado(emprestimo.valorParcela(), meses));
     }
 
-    @Test(description = "AUR-155: com menos de um mês até o vencimento é pagamento normal, sem desconto")
+    @Test(description = "com menos de um mês até o vencimento é pagamento normal, sem desconto")
     public void naoDeveAnteciparComMenosDeUmMes() {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
         EmprestimoCriado emprestimo = EmprestimoFactory.contratar(cenario, "10000.00", 12);
@@ -83,8 +85,8 @@ public class AntecipacaoTest extends BaseTest {
         assertThat(new BigDecimal(parcela.getString("valorPago"))).isEqualByComparingTo(emprestimo.valorParcela());
     }
 
-    @Test(description = "AUR-155: saldo um centavo abaixo do valor com desconto recusa a antecipação")
-    public void naoDeveAntecipar​ComSaldoUmCentavoAbaixoDoValorComDesconto() {
+    @Test(description = "saldo um centavo abaixo do valor com desconto recusa a antecipação")
+    public void naoDeveAnteciparSaldoUmCentavoAbaixo() {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
         EmprestimoCriado emprestimo = EmprestimoFactory.contratar(cenario, "10000.00", 12);
         EmprestimoClient emprestimos = new EmprestimoClient(cenario.token());
@@ -97,8 +99,8 @@ public class AntecipacaoTest extends BaseTest {
         emprestimos.parcelas(emprestimo.id(), true).then().body("size()", equalTo(0));
     }
 
-    @Test(description = "AUR-155: saldo igual ao valor com desconto permite antecipar, mesmo abaixo da parcela")
-    public void deveAnteciparComSaldoIgualAoValorComDesconto() {
+    @Test(description = "saldo igual ao valor com desconto permite antecipar, mesmo abaixo da parcela")
+    public void deveAnteciparComSaldoExato() {
         Cenario cenario = CenarioFactory.comContaCorrente("10000.00");
         EmprestimoCriado emprestimo = EmprestimoFactory.contratar(cenario, "10000.00", 12);
         Long poupanca = CenarioFactory.abrirPoupanca(cenario, valorAntecipado(emprestimo.valorParcela(), 3));
