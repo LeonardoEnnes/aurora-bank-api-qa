@@ -1,11 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="Aurora Bank - Emprestimos" parallel="none">
-    <test name="Emprestimos">
+<suite name="Aurora Bank QA" parallel="none">
+    <test name="Emprestimo">
         <classes>
-            <class name="com.aurorabank.qa.tests.emprestimo.SimulacaoTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.PoliticaCreditoTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.SimulacaoValidacaoTest"/>
             <class name="com.aurorabank.qa.tests.emprestimo.ContratacaoTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.ContratacaoContaTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.VencimentoParcelasTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.HorarioEmprestimoTest"/>
             <class name="com.aurorabank.qa.tests.emprestimo.PagamentoParcelaTest"/>
             <class name="com.aurorabank.qa.tests.emprestimo.AntecipacaoTest"/>
+            <class name="com.aurorabank.qa.tests.emprestimo.AcompanhamentoTest"/>
         </classes>
     </test>
 </suite>
