@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Aurora Bank - Emprestimos" parallel="none">
+    <test name="Emprestimos">
+        <packages>
+            <package name="com.aurorabank.qa.tests.*"/>
+        </packages>
+    </test>
+</suite>
